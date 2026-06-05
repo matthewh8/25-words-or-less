@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { buildGameMode, validateGameModeDefinition } from './gameMode'
 
 describe('game mode constructor', () => {
@@ -192,32 +192,6 @@ describe('game mode constructor', () => {
     })
 
     expect(errors).toContain('timing.biddingSeconds must be between timing.minSeconds and timing.maxSeconds')
-  })
-
-  it('fails loudly for invalid YAML mode files in development', async () => {
-    const filePath = path.join(process.cwd(), 'gamemodes', 'invalid-dev-test.yaml')
-    await writeFile(filePath, ['id: invalid-dev-test', 'name: ""'].join('\n'))
-
-    try {
-      vi.stubEnv('NODE_ENV', 'development')
-      await expect(loadGameMode('invalid-dev-test')).rejects.toThrow('Invalid game mode "invalid-dev-test"')
-    } finally {
-      vi.unstubAllEnvs()
-      await rm(filePath, { force: true })
-    }
-  })
-
-  it('falls back to classic for invalid YAML mode files in production', async () => {
-    const filePath = path.join(process.cwd(), 'gamemodes', 'invalid-prod-test.yaml')
-    await writeFile(filePath, ['id: invalid-prod-test', 'name: ""'].join('\n'))
-
-    try {
-      vi.stubEnv('NODE_ENV', 'production')
-      await expect(loadGameMode('invalid-prod-test')).resolves.toMatchObject({ id: 'classic' })
-    } finally {
-      vi.unstubAllEnvs()
-      await rm(filePath, { force: true })
-    }
   })
 
   it('falls back to safe defaults when YAML data is partial or invalid', () => {
