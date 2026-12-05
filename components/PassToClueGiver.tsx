@@ -31,8 +31,8 @@ export default function PassToClueGiver({ state, onReady }: Props) {
         Guessers,<br />
         <span className="text-[#ff3a6d]">eyes closed</span>
       </h2>
-      <p className="text-white/40 text-sm text-center mt-2 max-w-xs landscape-short:mt-1 landscape-short:text-xs">
-        Everyone on the cluing team except the clue giver looks away
+      <p className="text-white/55 text-sm text-center mt-2 max-w-xs landscape-short:mt-1 landscape-short:text-xs">
+        Pass the phone to the clue giver. Guessers look away.
       </p>
 
       <div className="mt-4 w-full landscape-short:mt-2">

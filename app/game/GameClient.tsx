@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { gameReducer, initGame, isCluingPhase } from '@/lib/gameState'
 import type { GameAction, GameState } from '@/lib/gameState'
 import { DEFAULT_GAME_MODE } from '@/lib/gameMode'
@@ -8,16 +9,17 @@ import type { ChallengeSettings } from '@/lib/challenges'
 import { actionFromDeal, planDeal } from '@/lib/dealPlan'
 import type { DealRequest, DealResponse } from '@/lib/dealPlan'
 import { readUsedWords, writeUsedWords } from '@/lib/storage'
-import BiddingRound from '@/components/BiddingRound'
-import ClueGiverView from '@/components/ClueGiverView'
-import RoundResult from '@/components/RoundResult'
 import RoundIntro from '@/components/RoundIntro'
-import StackSelection from '@/components/StackSelection'
-import MoneyIntro from '@/components/MoneyIntro'
-import MoneyResult from '@/components/MoneyResult'
-import FinalScoreboard from '@/components/FinalScoreboard'
-import PassToClueGiver from '@/components/PassToClueGiver'
-import Premeditation from '@/components/Premeditation'
+
+const BiddingRound = dynamic(() => import('@/components/BiddingRound'))
+const ClueGiverView = dynamic(() => import('@/components/ClueGiverView'))
+const RoundResult = dynamic(() => import('@/components/RoundResult'))
+const StackSelection = dynamic(() => import('@/components/StackSelection'))
+const MoneyIntro = dynamic(() => import('@/components/MoneyIntro'))
+const MoneyResult = dynamic(() => import('@/components/MoneyResult'))
+const FinalScoreboard = dynamic(() => import('@/components/FinalScoreboard'))
+const PassToClueGiver = dynamic(() => import('@/components/PassToClueGiver'))
+const Premeditation = dynamic(() => import('@/components/Premeditation'))
 
 interface GameClientProps {
   team1Name: string
@@ -54,12 +56,36 @@ function cluingReadyKey(state: GameState): string | null {
   ].join(':')
 }
 
+function dealRequestKey(request: DealRequest): string {
+  const roundPart = request.kind === 'stack' ? String(request.roundNumber) : ''
+  return `${request.kind}:${roundPart}:${request.usedWords.length}`
+}
+
+function upcomingDealRequest(
+  phase: GameState['phase'],
+  currentRound: number,
+  hasStackBoard: boolean,
+  usedWords: string[]
+): DealRequest | null {
+  if (phase === 'round1_intro') {
+    return { kind: 'bidding', usedWords }
+  }
+  if (phase === 'round23_intro' && !hasStackBoard) {
+    return { kind: 'stack', usedWords, roundNumber: currentRound }
+  }
+  if (phase === 'money_intro') {
+    return { kind: 'money', usedWords }
+  }
+  return null
+}
+
 export default function GameClient({ team1Name, team2Name, teamPlayers, challengeSettings }: GameClientProps) {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => {
     return initGame(team1Name, team2Name, readUsedWords(), DEFAULT_GAME_MODE, teamPlayers, challengeSettings)
   })
   const stateRef = useRef(state)
   const pendingDealRef = useRef(false)
+  const prefetchedDealRef = useRef<{ key: string; promise: Promise<DealResponse> } | null>(null)
   const [cluingReadyFor, setCluingReadyFor] = useState<string | null>(null)
   const [dealPending, setDealPending] = useState(false)
   const [dealError, setDealError] = useState('')
@@ -67,6 +93,21 @@ export default function GameClient({ team1Name, team2Name, teamPlayers, challeng
   useEffect(() => {
     stateRef.current = state
   }, [state])
+
+  const hasStackBoard = Boolean(state.stackBoard)
+  useEffect(() => {
+    const nextRequest = upcomingDealRequest(state.phase, state.currentRound, hasStackBoard, state.usedWords)
+    if (!nextRequest) return
+    const key = dealRequestKey(nextRequest)
+    if (prefetchedDealRef.current?.key === key) return
+    const promise = requestDeal(nextRequest)
+    promise.catch(() => {
+      if (prefetchedDealRef.current?.key === key) {
+        prefetchedDealRef.current = null
+      }
+    })
+    prefetchedDealRef.current = { key, promise }
+  }, [state.phase, state.currentRound, hasStackBoard, state.usedWords])
 
   useEffect(() => {
     if (state.phase === 'final') {
@@ -89,7 +130,15 @@ export default function GameClient({ team1Name, team2Name, teamPlayers, challeng
       setDealPending(true)
       setDealError('')
       try {
-        const deal = await requestDeal(plan.request)
+        const key = dealRequestKey(plan.request)
+        const cached = prefetchedDealRef.current
+        let deal: DealResponse
+        if (cached && cached.key === key) {
+          prefetchedDealRef.current = null
+          deal = await cached.promise
+        } else {
+          deal = await requestDeal(plan.request)
+        }
         dispatch(actionFromDeal(plan, deal))
       } catch (error) {
         setDealError(error instanceof Error ? error.message : 'Could not deal words')

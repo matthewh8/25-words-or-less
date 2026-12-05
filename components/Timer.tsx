@@ -1,5 +1,7 @@
 'use client'
 
+import { memo } from 'react'
+
 type TimerSize = 'xs' | 'sm' | 'md' | 'lg'
 
 interface TimerProps {
@@ -43,7 +45,7 @@ function TimerRing({ timeLeft, total, size }: { timeLeft: number; total: number;
   )
 }
 
-export default function Timer({ timeLeft, total, size = 'sm', landscapeShortSize }: TimerProps) {
+function Timer({ timeLeft, total, size = 'sm', landscapeShortSize }: TimerProps) {
   if (landscapeShortSize) {
     return (
       <>
@@ -58,3 +60,5 @@ export default function Timer({ timeLeft, total, size = 'sm', landscapeShortSize
   }
   return <TimerRing timeLeft={timeLeft} total={total} size={size} />
 }
+
+export default memo(Timer)

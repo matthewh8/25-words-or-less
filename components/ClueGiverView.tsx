@@ -47,8 +47,8 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
   const accent = stream === 'bidding' || stream === 'money' ? '#ffd23f' : stack?.color ?? '#ffd23f'
   const moneyStream = stream === 'money'
   const mobileClueGridRows = stream === 'money'
-    ? 'grid-rows-[minmax(0,0.58fr)_minmax(0,1.42fr)]'
-    : 'grid-rows-[minmax(0,0.92fr)_minmax(0,1.08fr)]'
+    ? 'grid-rows-[minmax(0,0.85fr)_auto]'
+    : 'grid-rows-[minmax(0,1fr)_auto]'
   const timeTotal = stream === 'money' ? state.moneyTime : state.roundTime
   const allGuessed = guessed.every(Boolean)
   const noWordsLeft = wordsLeft === 0
@@ -86,7 +86,7 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#0a0d14] pb-[5dvh] text-white">
+    <div className="flex h-full flex-col overflow-hidden bg-[#0a0d14] text-white">
 
       <div className="shrink-0 border-b border-white/10 px-3 pb-2 pt-3 md:px-8 md:pb-3 md:pt-4 landscape-short:py-1.5">
         <div className="mb-2 flex items-center gap-2 landscape-short:mb-1">
@@ -142,31 +142,37 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
                   {speechSupported ? speechNotice || 'Speech ready' : 'Speech unsupported'}
                 </p>
               </div>
-              <div className="hidden landscape-short:flex landscape-short:min-w-0 landscape-short:items-baseline landscape-short:gap-2 max-sm:flex max-sm:min-w-0 max-sm:items-baseline max-sm:gap-2">
-                <span className={`font-black tabular-nums text-lg leading-none ${wordsLeft <= 5 ? 'text-[#ff3a6d]' : wordsLeft <= 10 ? 'text-[#ffd23f]' : 'text-white'}`}>
-                  {wordsLeft}<span className="text-white/30 text-xs">/{wordLimit}</span>
-                </span>
-                <span className={`font-black tabular-nums text-xl leading-none ${timeLeft <= 10 ? 'text-[#ff3a6d]' : timeLeft <= 20 ? 'text-[#ffd23f]' : 'text-white'}`}>
-                  {timeLeft}s
-                </span>
+              <div className="hidden landscape-short:flex landscape-short:min-w-0 landscape-short:items-center landscape-short:gap-3 max-sm:flex max-sm:min-w-0 max-sm:items-center max-sm:gap-3">
+                <div className="flex flex-col">
+                  <span className="mono-label text-[9px] text-white/40">Words</span>
+                  <span className={`font-black tabular-nums text-xl leading-none ${wordsLeft <= 5 ? 'text-[#ff3a6d]' : wordsLeft <= 10 ? 'text-[#ffd23f]' : 'text-white'}`}>
+                    {wordsLeft}<span className="text-white/35 text-xs">/{wordLimit}</span>
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="mono-label text-[9px] text-white/40">Time</span>
+                  <span className={`font-black tabular-nums text-xl leading-none ${timeLeft <= 10 ? 'text-[#ff3a6d]' : timeLeft <= 20 ? 'text-[#ffd23f]' : 'text-white'}`}>
+                    {timeLeft}s
+                  </span>
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSpeechEnabled(value => !value)}
                   disabled={!speechSupported || dead}
                   aria-pressed={speechEnabled}
-                  className={`h-9 rounded-md px-2.5 text-[10px] font-black uppercase leading-none transition-all disabled:opacity-30 ${
+                  className={`min-h-11 rounded-md px-3 text-[11px] font-black uppercase leading-none transition-all disabled:opacity-30 md:h-9 md:min-h-0 md:px-2.5 md:text-[10px] ${
                     speechEnabled ? 'bg-[#ffd23f] text-[#0a0d14]' : 'border border-white/10 bg-[#0a0d14] text-white/65'
                   }`}
                 >
-                  {speechEnabled ? listening ? 'Speech On' : 'Speech Retry' : 'Speech Off'}
+                  {speechEnabled ? listening ? 'Mic On' : 'Mic Retry' : 'Mic Off'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSoundEnabled(value => !value)}
                   aria-pressed={soundEnabled}
-                  className={`h-9 rounded-md px-2.5 text-[10px] font-black uppercase leading-none transition-all ${
+                  className={`min-h-11 rounded-md px-3 text-[11px] font-black uppercase leading-none transition-all md:h-9 md:min-h-0 md:px-2.5 md:text-[10px] ${
                     soundEnabled ? 'bg-[#2de584] text-[#07130d]' : 'border border-white/10 bg-[#0a0d14] text-white/65'
                   }`}
                 >
@@ -175,16 +181,16 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
               </div>
             </div>
 
-            <div className={`grid grid-cols-2 ${moneyStream ? 'gap-1' : 'gap-1.5'}`}>
+            <div className={`grid grid-cols-2 ${moneyStream ? 'gap-1.5' : 'gap-2'}`}>
               <button
                 onClick={() => dispatchClueAction({ type: 'WORD_USED' }, noWordsLeft ? 'end' : 'word')}
                 disabled={dead}
                 aria-label={noWordsLeft ? 'End turn with no clue words left' : 'Spend one clue word'}
                 aria-keyshortcuts="ArrowDown"
-                className={`rounded-md border border-white/10 bg-[#0a0d14] px-2 font-black text-white transition-all hover:border-white/20 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-11 py-1 text-xs' : 'min-h-14 py-2 text-sm landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
+                className={`rounded-md border border-white/15 bg-[#0a0d14] px-2 font-black text-white transition-all hover:border-white/25 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-14 py-2 text-sm' : 'min-h-16 py-2 text-base landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
               >
                 -1 Word
-                <span className={`text-[9px] font-normal text-white/25 ${moneyStream ? 'hidden md:block' : 'block landscape-short:hidden'}`}>Arrow down</span>
+                <span className="hidden text-[9px] font-normal text-white/30 md:block">Arrow down</span>
               </button>
 
               <button
@@ -192,10 +198,10 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
                 disabled={dead}
                 aria-label="Mark current word correct"
                 aria-keyshortcuts="ArrowRight"
-                className={`rounded-md bg-[#2de584] px-2 font-black text-[#0a0d14] transition-all hover:bg-[#6df0aa] active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-11 py-1 text-xs' : 'min-h-14 py-2 text-sm landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
+                className={`rounded-md bg-[#2de584] px-2 font-black text-[#0a0d14] transition-all hover:bg-[#6df0aa] active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-14 py-2 text-sm' : 'min-h-16 py-2 text-base landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
               >
                 Correct
-                <span className={`text-[9px] font-normal text-[#0a0d14]/50 ${moneyStream ? 'hidden md:block' : 'block landscape-short:hidden'}`}>Arrow right</span>
+                <span className="hidden text-[9px] font-normal text-[#0a0d14]/55 md:block">Arrow right</span>
               </button>
 
               <button
@@ -203,10 +209,10 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
                 disabled={!canRefund}
                 aria-label="Add one word back to the clue budget"
                 aria-keyshortcuts="ArrowUp"
-                className={`rounded-md border border-[#ffd23f]/30 bg-[#0a0d14] px-2 font-black text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-11 py-1 text-xs' : 'min-h-14 py-2 text-sm landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
+                className={`rounded-md border border-[#ffd23f]/30 bg-[#0a0d14] px-2 font-black text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-14 py-2 text-sm' : 'min-h-16 py-2 text-base landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
               >
                 +1 Word
-                <span className={`text-[9px] font-normal text-white/25 ${moneyStream ? 'hidden md:block' : 'block landscape-short:hidden'}`}>Arrow up</span>
+                <span className="hidden text-[9px] font-normal text-white/30 md:block">Arrow up</span>
               </button>
 
               <button
@@ -214,18 +220,18 @@ function ActiveClueGiverView({ state, dispatch, cluing }: ActiveProps) {
                 disabled={!canSkip}
                 aria-label="Skip current word"
                 aria-keyshortcuts="ArrowLeft"
-                className={`rounded-md border border-white/10 bg-white/[0.04] px-2 font-black text-white/70 transition-all hover:border-white/20 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-11 py-1 text-xs' : 'min-h-14 py-2 text-sm landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
+                className={`rounded-md border border-white/15 bg-white/[0.05] px-2 font-black text-white/80 transition-all hover:border-white/25 active:scale-95 disabled:opacity-25 md:min-h-16 md:py-2 md:text-base ${moneyStream ? 'min-h-14 py-2 text-sm' : 'min-h-16 py-2 text-base landscape-short:min-h-11 landscape-short:py-1 landscape-short:text-xs'}`}
               >
                 Skip
-                <span className={`text-[9px] font-normal text-white/25 ${moneyStream ? 'hidden md:block' : 'block landscape-short:hidden'}`}>Arrow left</span>
+                <span className="hidden text-[9px] font-normal text-white/30 md:block">Arrow left</span>
               </button>
             </div>
 
             <button
               onClick={() => dispatchClueAction({ type: 'END_CLUING' }, 'end')}
-              className={`w-full rounded-md border border-white/10 px-2 text-[11px] font-bold text-white/35 transition-colors hover:text-white/55 ${moneyStream ? 'mt-1 h-9 md:mt-1.5 md:h-9' : 'mt-1.5 h-9'} landscape-short:mt-1 landscape-short:h-7`}
+              className="mt-2 min-h-11 w-full rounded-md border border-white/10 px-2 text-xs font-bold uppercase text-white/45 transition-colors hover:text-white/75 md:h-9 md:min-h-0 landscape-short:mt-1 landscape-short:min-h-8"
             >
-              End
+              End turn
             </button>
 
             {lastTranscript && (

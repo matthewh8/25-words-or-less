@@ -22,9 +22,9 @@ export default function RoundIntro({ state, dispatch }: Props) {
         title: gameMode.bidding.title,
         icon: 'BID',
         bullets: [
-          `Both teams see ${gameMode.bidding.wordCount} words`,
-          `Bid down from ${gameMode.bidding.maxBid}; bidding ends when someone takes ${gameMode.bidding.wordCount} or the other team concedes`,
-          `All correct gives the cluing team ${gameMode.bidding.successPoints.toLocaleString()} pts; a miss gives the other team ${gameMode.bidding.failurePoints.toLocaleString()} pts`,
+          `Both captains see ${gameMode.bidding.wordCount} words.`,
+          `Bid down from ${gameMode.bidding.maxBid} — lowest bid clues.`,
+          `All ${gameMode.bidding.wordCount} right: +${gameMode.bidding.successPoints.toLocaleString()} pts. Miss: other team gets +${gameMode.bidding.failurePoints.toLocaleString()} pts.`,
         ],
       }
     : {
@@ -32,9 +32,9 @@ export default function RoundIntro({ state, dispatch }: Props) {
         title: gameMode.stacks.title,
         icon: 'STK',
         bullets: [
-          `Teams alternate across ${stackRound?.turns ?? 3} turns`,
-          gameMode.stacks.options.map(stack => `${stack.label} ${stack.pointsPerWord.toLocaleString()}`).join(' / '),
-          `All ${gameMode.stacks.wordCount} correct adds ${gameMode.stacks.allCorrectBonus.toLocaleString()} pts; clue limit is ${gameMode.stacks.wordLimit}`,
+          `Teams alternate across ${stackRound?.turns ?? 3} turns.`,
+          gameMode.stacks.options.map(stack => `${stack.label} ${stack.pointsPerWord.toLocaleString()}`).join(' · '),
+          `All ${gameMode.stacks.wordCount} right: +${gameMode.stacks.allCorrectBonus.toLocaleString()} bonus. ${gameMode.stacks.wordLimit} clue words.`,
         ],
       }
 
