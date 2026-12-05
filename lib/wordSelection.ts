@@ -85,3 +85,65 @@ export function pickWords(
 
   return [...picked, ...recycled].slice(0, safeCount)
 }
+
+export function pickFromUniquePool(
+  pool: readonly string[],
+  count: number,
+  usedWords: string[] = [],
+  random: RandomSource = Math.random
+): string[] {
+  const safeCount = pickCount(count)
+  if (safeCount === 0 || pool.length === 0) return []
+
+  const used = new Set<string>()
+  for (let i = 0; i < usedWords.length; i++) {
+    const key = usedWords[i].trim().toUpperCase()
+    if (key) used.add(key)
+  }
+
+  if (pool.length > safeCount * 4 && used.size < pool.length * 0.5) {
+    const picked: string[] = []
+    const pickedSet = new Set<string>()
+    const maxAttempts = safeCount * 16
+    for (let attempt = 0; attempt < maxAttempts && picked.length < safeCount; attempt++) {
+      const candidate = pool[Math.floor(random() * pool.length)]
+      if (used.has(candidate) || pickedSet.has(candidate)) continue
+      pickedSet.add(candidate)
+      picked.push(candidate)
+    }
+    if (picked.length === safeCount) return picked
+  }
+
+  const available: string[] = []
+  for (let i = 0; i < pool.length; i++) {
+    if (!used.has(pool[i])) available.push(pool[i])
+  }
+
+  if (available.length >= safeCount) {
+    const a = available
+    for (let i = 0; i < safeCount; i++) {
+      const j = i + Math.floor(random() * (a.length - i))
+      const tmp = a[i]
+      a[i] = a[j]
+      a[j] = tmp
+    }
+    return a.slice(0, safeCount)
+  }
+
+  const picked = shuffle(available, random)
+  const pickedSet = new Set(picked)
+  const remaining: string[] = []
+  for (let i = 0; i < pool.length; i++) {
+    if (!pickedSet.has(pool[i])) remaining.push(pool[i])
+  }
+  const needed = safeCount - picked.length
+  for (let i = 0; i < needed && i < remaining.length; i++) {
+    const j = i + Math.floor(random() * (remaining.length - i))
+    const tmp = remaining[i]
+    remaining[i] = remaining[j]
+    remaining[j] = tmp
+    picked.push(remaining[i])
+  }
+
+  return picked
+}

@@ -144,13 +144,12 @@ export default function BiddingRound({ state, dispatch }: Props) {
           </div>
           <button
             onClick={() => { setInput(''); setError(''); dispatch({ type: 'REFRESH_BID' }) }}
-            className="mono-label mt-2 w-full rounded-md border border-[#ffd23f]/40 py-1.5 text-[10px] text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 landscape-short:mt-1 landscape-short:py-1"
+            className="mono-label mt-2 min-h-11 w-full rounded-md border border-[#ffd23f]/40 py-2 text-xs text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 landscape-short:mt-1 landscape-short:min-h-8 landscape-short:py-1"
           >
             New Words
           </button>
         </div>
 
-        {/* Status + timer + quick actions + input */}
         <div className="flex shrink-0 flex-col gap-2 md:flex-none landscape-short:flex-none landscape-short:gap-1.5">
 
           <div className="rounded-lg border border-white/10 bg-[#101522] p-3 md:p-5 landscape-short:p-2">
@@ -158,48 +157,45 @@ export default function BiddingRound({ state, dispatch }: Props) {
               <>
                 <p className="text-xl font-black uppercase leading-tight md:text-2xl landscape-short:text-base">
                   <span style={{ color: activeColor }}>{activeTeam.name}</span>
-                  <span className="text-white">, open the bidding.</span>
+                  <span className="text-white">, open the bid.</span>
                 </p>
-                <p className="mt-1.5 text-sm text-white/55 landscape-short:mt-1 landscape-short:text-xs">
-                  How many clue-words do you need for all {words.length}?
+                <p className="mt-1 text-sm text-white/55 landscape-short:mt-1 landscape-short:text-xs">
+                  How few clue words for all {words.length}?
                 </p>
               </>
             ) : (
               <>
                 <p className="text-xl font-black uppercase leading-tight md:text-2xl landscape-short:text-base">
                   <span style={{ color: holderColor }}>{holderTeam.name}</span>
-                  <span className="text-white"> says </span>
+                  <span className="text-white"> bid </span>
                   <span className="tabular-nums text-[#ffd23f]">{currentBid}</span>
-                  <span className="text-white"> is enough.</span>
                 </p>
-                <p className="mt-1.5 text-sm landscape-short:mt-1 landscape-short:text-xs">
+                <p className="mt-1 text-sm landscape-short:mt-1 landscape-short:text-xs">
                   <span className="font-black" style={{ color: activeColor }}>{activeTeam.name}</span>
-                  <span className="text-white/55">, your move.</span>
+                  <span className="text-white/55">, beat it or concede.</span>
                 </p>
               </>
             )}
-            {/* Mobile: compact inline timer + buttons (no ring) */}
-            <div className="mt-2 flex items-center gap-2 md:hidden landscape-short:hidden">
+            <div className="mt-2.5 flex items-center gap-2 md:hidden landscape-short:hidden">
               <span className={`text-3xl font-black tabular-nums leading-none ${biddingTimeLeft <= 10 ? 'text-[#ff3a6d]' : biddingTimeLeft <= 20 ? 'text-[#ffd23f]' : 'text-white'}`}>
                 {biddingTimeLeft}<span className="ml-0.5 text-sm font-normal text-white/35">s</span>
               </span>
               {timeExpired && <span className="text-xs font-bold text-[#ff3a6d]">Time&apos;s up</span>}
-              <div className="ml-auto flex gap-1.5">
+              <div className="ml-auto flex gap-2">
                 <button
                   onClick={() => { setInput(String(winBid)); setError('') }}
-                  className="rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-2.5 py-2 text-[11px] font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95"
+                  className="min-h-11 rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-3 py-2 text-xs font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95"
                 >
                   Set to {winBid}
                 </button>
                 <button
                   onClick={() => dispatch({ type: 'CONCEDE' })}
-                  className="rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-2.5 py-2 text-[11px] font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95"
+                  className="min-h-11 rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-3 py-2 text-xs font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95"
                 >
                   Concede
                 </button>
               </div>
             </div>
-            {/* Desktop + landscape: circular timer ring + buttons */}
             <div className="mt-2 hidden items-center justify-between gap-3 md:flex landscape-short:flex landscape-short:mt-1.5">
               <div className="flex items-center gap-3">
                 <Timer timeLeft={biddingTimeLeft} total={mode.timing.biddingSeconds} landscapeShortSize="xs" />
@@ -210,13 +206,13 @@ export default function BiddingRound({ state, dispatch }: Props) {
               <div className="flex shrink-0 gap-1.5 landscape-short:gap-1">
                 <button
                   onClick={() => { setInput(String(winBid)); setError('') }}
-                  className="rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-2.5 py-1.5 text-[11px] font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95 landscape-short:px-2 landscape-short:py-1 landscape-short:text-[10px]"
+                  className="min-h-10 rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-3 py-1.5 text-xs font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95 landscape-short:min-h-8 landscape-short:px-2 landscape-short:py-1 landscape-short:text-[10px]"
                 >
                   Set to {winBid}
                 </button>
                 <button
                   onClick={() => dispatch({ type: 'CONCEDE' })}
-                  className="rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-2.5 py-1.5 text-[11px] font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95 landscape-short:px-2 landscape-short:py-1 landscape-short:text-[10px]"
+                  className="min-h-10 rounded-md border border-[#ff3a6d]/55 bg-[#ff3a6d]/10 px-3 py-1.5 text-xs font-black uppercase tracking-normal text-[#ff3a6d] transition-all hover:bg-[#ff3a6d]/20 active:scale-95 landscape-short:min-h-8 landscape-short:px-2 landscape-short:py-1 landscape-short:text-[10px]"
                 >
                   Concede
                 </button>
@@ -224,8 +220,8 @@ export default function BiddingRound({ state, dispatch }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-[#141826] p-3 md:p-5 landscape-short:gap-1.5 landscape-short:p-2">
-            <p className="mono-label text-[10px] text-white/45">or pick a number</p>
+          <div className="flex flex-col gap-1.5 rounded-lg border border-white/10 bg-[#141826] p-3 md:p-5 landscape-short:gap-1.5 landscape-short:p-2">
+            <p className="mono-label text-[10px] text-white/45">Custom bid</p>
             <input
               type="number"
               inputMode="numeric"
@@ -236,25 +232,19 @@ export default function BiddingRound({ state, dispatch }: Props) {
               min={winBid}
               max={maxBidAllowed}
               aria-label={`Claim a number between ${winBid} and ${maxBidAllowed}`}
-              className="w-full rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2 text-center text-base font-black text-white outline-none transition-colors placeholder:text-white/20 focus:border-[#ffd23f]/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none md:py-3 md:text-lg"
+              className="h-11 w-full rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2 text-center text-base font-black text-white outline-none transition-colors placeholder:text-white/25 focus:border-[#ffd23f]/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none md:h-12 md:py-3 md:text-lg"
             />
-            <p className="text-center text-[10px] text-white/35 md:text-[11px]">
-              Range {placeholderRange}{noBidsYet ? '' : ` · lower than ${currentBid}`}
+            <p className="text-center text-[11px] text-white/40">
+              Range {placeholderRange}{noBidsYet ? '' : ` · under ${currentBid}`}
             </p>
-            {error && <p className="text-center text-[11px] text-[#ff3a6d] md:text-xs">{error}</p>}
+            {error && <p className="text-center text-xs text-[#ff3a6d]">{error}</p>}
           </div>
 
         </div>
 
-        {/* Bid buttons at end of scroll content on mobile */}
-        <div className="grid shrink-0 grid-cols-2 gap-2 md:hidden landscape-short:hidden">
-          {teamBidButtons}
-        </div>
-
       </div>
 
-      {/* Bid buttons pinned outside on desktop + landscape */}
-      <div className="hidden shrink-0 grid-cols-2 gap-2 px-4 pb-4 md:grid landscape-short:grid landscape-short:px-2 landscape-short:pb-2">
+      <div className="grid shrink-0 grid-cols-2 gap-2 px-2 pb-2 pt-1 md:px-4 md:pb-4 landscape-short:px-2 landscape-short:pb-2">
         {teamBidButtons}
       </div>
 

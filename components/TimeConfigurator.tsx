@@ -52,10 +52,10 @@ export default function TimeConfigurator({
               setDraft(String(clamp(preset)))
               onChange(clamp(preset))
             }}
-            className={`rounded-md py-2 text-sm font-black transition-all active:scale-95 landscape-short:py-1 landscape-short:text-xs ${
+            className={`min-h-11 rounded-md py-2 text-sm font-black transition-all active:scale-95 landscape-short:min-h-9 landscape-short:py-1 landscape-short:text-xs ${
               value === preset
                 ? 'bg-[#ffd23f] text-[#0a0d14]'
-                : 'bg-white/[0.06] text-white/50 hover:text-white/80'
+                : 'bg-white/[0.06] text-white/60 hover:text-white/85'
             }`}
           >
             {preset}s
@@ -72,7 +72,7 @@ export default function TimeConfigurator({
           min={min}
           max={max}
           aria-label={ariaLabel}
-          className="flex-1 rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2 text-center text-sm font-bold text-white outline-none transition-colors placeholder-white/20 focus:border-[#ffd23f]/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none landscape-short:py-1"
+          className="h-11 flex-1 rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2 text-center text-base font-bold text-white outline-none transition-colors placeholder-white/20 focus:border-[#ffd23f]/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none landscape-short:h-9 landscape-short:py-1"
         />
         <span className="text-white/30 text-sm">sec</span>
       </div>

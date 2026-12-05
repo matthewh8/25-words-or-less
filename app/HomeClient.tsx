@@ -174,59 +174,87 @@ export default function HomeClient() {
   }
 
   return (
-    <div className="h-full overflow-hidden bg-[#0a0d14] p-1.5 text-white sm:p-3 lg:p-4 landscape-short:p-2">
-      <main className="mx-auto grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)] gap-1.5 lg:grid-cols-[0.52fr_1.48fr] lg:grid-rows-none lg:gap-3 landscape-short:grid-cols-[0.5fr_1.5fr] landscape-short:grid-rows-none landscape-short:gap-2">
-        <section className="grid min-h-0 min-w-0 gap-1.5 rounded-lg border border-white/10 bg-[#101522] p-2 sm:gap-2 sm:p-3 lg:flex lg:flex-col lg:justify-between lg:p-5">
+    <div className="h-full overflow-hidden bg-[#0a0d14] p-2 text-white sm:p-3 lg:p-5 landscape-short:p-2">
+      <main className="mx-auto grid h-full min-h-0 w-full max-w-6xl grid-rows-[auto_minmax(0,1fr)] gap-2 lg:grid-cols-[minmax(20rem,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-none lg:gap-4 landscape-short:grid-cols-[0.85fr_1.15fr] landscape-short:grid-rows-none landscape-short:gap-2">
+        <section className="flex min-h-0 min-w-0 flex-col justify-between gap-2.5 rounded-lg border border-white/10 bg-[#101522] p-3 sm:gap-3 sm:p-4 lg:p-6">
           <div className="flex items-center justify-between gap-3 lg:block">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black tracking-normal sm:text-3xl lg:text-5xl">FIVE</span>
-              <span className="font-mono text-xs font-semibold text-[#ffd23f]">05</span>
+              <span className="font-mono text-xs font-bold uppercase text-[#ffd23f]">25 Words or Less</span>
             </div>
-            <h1 className="text-right text-xl font-black uppercase leading-[0.86] tracking-normal sm:text-2xl lg:mt-6 lg:text-left lg:text-6xl">
-              Party setup
+            <h1 className="text-right text-lg font-black uppercase leading-[0.9] tracking-normal sm:text-2xl lg:mt-3 lg:text-left lg:text-5xl">
+              Game setup
             </h1>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-3">
-            {teamNames.map((name, index) => (
-              <label key={index} className="block min-w-0">
-                <span className="mono-label sr-only mb-1 text-[9px] text-white/40 sm:not-sr-only sm:block">Team {index + 1}</span>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-3 focus-within:border-[#ffd23f] sm:h-10 lg:h-12">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${index === 0 ? 'bg-[#ff3a6d]' : 'bg-[#3a8bff]'}`} />
-                  <input
-                    value={name}
-                    onChange={event => setTeamName(index as TeamIndex, event.target.value)}
-                    onKeyDown={event => event.key === 'Enter' && startGame()}
-                    aria-label={`Team ${index + 1} name`}
-                    placeholder={`Team ${index + 1}`}
-                    maxLength={24}
-                    className="min-w-0 flex-1 bg-transparent text-base font-black text-white outline-none placeholder:text-white/25 lg:text-lg"
-                  />
-                </div>
-                <p className="mt-1 truncate text-[10px] font-bold text-white/35">
-                  {teamPlayerLine(teamPlayers[index as TeamIndex], 'No players assigned', 4, 28)}
-                </p>
+          <div className="grid gap-2.5 lg:gap-4">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-3">
+              {teamNames.map((name, index) => {
+                const rosterSummary = teamPlayerLine(teamPlayers[index as TeamIndex], '', 4, 28)
+                return (
+                  <label key={index} className="block min-w-0">
+                    <span className="mono-label mb-1 block text-[10px] text-white/45">Team {index + 1}</span>
+                    <div className="flex h-11 items-center gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-3 focus-within:border-[#ffd23f] lg:h-12">
+                      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${index === 0 ? 'bg-[#ff3a6d]' : 'bg-[#3a8bff]'}`} />
+                      <input
+                        value={name}
+                        onChange={event => setTeamName(index as TeamIndex, event.target.value)}
+                        onKeyDown={event => event.key === 'Enter' && startGame()}
+                        aria-label={`Team ${index + 1} name`}
+                        placeholder={`Team ${index + 1}`}
+                        maxLength={24}
+                        className="min-w-0 flex-1 bg-transparent text-base font-black text-white outline-none placeholder:text-white/25 lg:text-lg"
+                      />
+                    </div>
+                    {rosterSummary && (
+                      <p className="mt-1 truncate text-[11px] font-bold text-white/45">
+                        {rosterSummary}
+                      </p>
+                    )}
+                  </label>
+                )
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2">
+                <span className="truncate text-xs font-bold leading-none text-white/80">Party prompts</span>
+                <input
+                  type="checkbox"
+                  checked={challengesEnabled}
+                  onChange={event => setChallengesEnabled(event.target.checked)}
+                  className="h-5 w-5 shrink-0 accent-[#ffd23f]"
+                />
               </label>
-            ))}
+              <label className={`flex min-h-11 items-center justify-between gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-3 py-2 ${challengesEnabled ? 'cursor-pointer' : 'opacity-45'}`}>
+                <span className="truncate text-xs font-bold leading-none text-white/80">21+ prompts</span>
+                <input
+                  type="checkbox"
+                  checked={alcoholPromptsEnabled}
+                  onChange={event => setAlcoholPromptsEnabled(event.target.checked)}
+                  disabled={!challengesEnabled}
+                  className="h-5 w-5 shrink-0 accent-[#ffd23f] disabled:opacity-30"
+                />
+              </label>
+            </div>
           </div>
 
-          <div className="grid items-start gap-1.5">
+          <div className="grid items-start gap-2">
             <button
               onClick={startGame}
-              className="h-9 w-full rounded-md bg-[#ffd23f] text-sm font-black uppercase leading-none tracking-normal text-[#0a0d14] transition-all hover:bg-[#ffe071] active:scale-[0.98] sm:h-11 sm:text-base lg:h-14 lg:text-lg"
+              className="min-h-12 w-full rounded-md bg-[#ffd23f] text-base font-black uppercase leading-none tracking-normal text-[#0a0d14] transition-all hover:bg-[#ffe071] active:scale-[0.98] lg:h-14 lg:text-lg"
             >
               Start Game
             </button>
-            <div className="grid grid-cols-2 items-start gap-1.5">
+            <div className="grid grid-cols-2 items-start gap-2">
               <button
                 onClick={clearHistory}
-                className="mono-label h-7 rounded-md border border-white/10 text-[8px] leading-none text-white/45 transition-colors hover:text-white/75 sm:h-9 sm:text-[9px] lg:h-11"
+                className="mono-label min-h-11 rounded-md border border-white/10 px-2 text-[11px] leading-none text-white/55 transition-colors hover:border-white/20 hover:text-white/85"
               >
-                {cleared ? 'History cleared' : 'Reset words'}
+                {cleared ? 'Words reset' : 'Reset words'}
               </button>
               <button
                 onClick={clearSetup}
-                className="mono-label h-7 rounded-md border border-white/10 text-[8px] leading-none text-white/45 transition-colors hover:text-white/75 sm:h-9 sm:text-[9px] lg:h-11"
+                className="mono-label min-h-11 rounded-md border border-white/10 px-2 text-[11px] leading-none text-white/55 transition-colors hover:border-white/20 hover:text-white/85"
               >
                 Clear setup
               </button>
@@ -234,121 +262,94 @@ export default function HomeClient() {
           </div>
         </section>
 
-        <section className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-2 md:grid-cols-[minmax(18rem,1.08fr)_minmax(17rem,0.92fr)] md:grid-rows-none lg:gap-3">
-          <div className="order-1 flex min-h-0 min-w-0 flex-col rounded-lg border border-white/10 bg-[#141826] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:p-4">
-            <div className="mb-1 flex shrink-0 items-end justify-between gap-3 sm:mb-2 sm:gap-4">
-              <div>
-                <p className="mono-label text-[10px] text-[#ffd23f]">Players</p>
-                <h2 className="mt-0.5 text-base font-black uppercase tracking-normal sm:text-xl lg:text-2xl">
-                  {players.length === 0 ? 'No players' : `${players.length} ${players.length === 1 ? 'player' : 'players'}`}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={randomizeTeams}
-                disabled={players.length < 2}
-                className="h-7 rounded-md border border-[#ffd23f]/40 px-3 text-xs font-black leading-none text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 disabled:opacity-30 sm:h-9 sm:text-sm"
-              >
-                Random
-              </button>
+        <section className="flex min-h-0 min-w-0 flex-col rounded-lg border border-white/10 bg-[#141826] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-4 lg:p-6">
+          <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
+            <div>
+              <p className="mono-label text-[10px] text-[#ffd23f]">Players (optional)</p>
+              <h2 className="mt-0.5 text-base font-black uppercase tracking-normal sm:text-xl lg:text-2xl">
+                {players.length === 0 ? 'Add players' : `${players.length} ${players.length === 1 ? 'player' : 'players'}`}
+              </h2>
             </div>
+            <button
+              type="button"
+              onClick={randomizeTeams}
+              disabled={players.length < 2}
+              className="min-h-11 rounded-md border border-[#ffd23f]/40 px-3.5 text-xs font-black uppercase leading-none text-[#ffd23f] transition-all hover:bg-[#ffd23f]/10 active:scale-95 disabled:opacity-30 sm:text-sm"
+            >
+              Shuffle teams
+            </button>
+          </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <input
-                value={draftNames}
-                onChange={event => setDraftNames(event.target.value)}
-                onKeyDown={event => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    addPlayers()
-                  }
-                }}
-                placeholder="Add player, press Enter"
-                className="h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-[#0a0d14] px-3 text-base font-bold text-white outline-none placeholder:text-white/25 focus:border-[#ffd23f]/60 sm:h-10 sm:text-sm"
-              />
-              <button
-                type="button"
-                onClick={addPlayers}
-                className="h-10 rounded-md bg-white/[0.06] px-3 text-sm font-black uppercase leading-none text-white transition-all hover:bg-white/[0.1] active:scale-95 sm:h-10 sm:px-4 sm:text-sm"
-              >
-                Add
-              </button>
-            </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <input
+              value={draftNames}
+              onChange={event => setDraftNames(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  addPlayers()
+                }
+              }}
+              placeholder="Names (comma or Enter)"
+              className="h-11 min-w-0 flex-1 rounded-md border border-white/10 bg-[#0a0d14] px-3 text-base font-bold text-white outline-none placeholder:text-white/30 focus:border-[#ffd23f]/60"
+            />
+            <button
+              type="button"
+              onClick={addPlayers}
+              className="h-11 rounded-md bg-white/[0.08] px-4 text-sm font-black uppercase leading-none text-white transition-all hover:bg-white/[0.14] active:scale-95"
+            >
+              Add
+            </button>
+          </div>
 
-            <div className="panel-scroll mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
-              <div className="grid content-start gap-2">
-              {rosterLanes.map(lane => (
-                <div
-                  key={lane.id}
-                  className={`min-h-12 min-w-0 rounded-md border sm:min-h-[4.75rem] ${lane.border} bg-[#0a0d14] p-1.5 sm:p-2`}
-                >
-                  <div className="flex items-center justify-between gap-2 leading-none">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${lane.dot}`} />
-                      <p className={`mono-label min-w-0 truncate text-[9px] leading-none ${lane.tone}`}>{lane.title}</p>
-                    </div>
-                    <span className="mono-label shrink-0 text-[9px] leading-none text-white/35">{lane.names.length}</span>
-                  </div>
-
-                  <div className="mt-1.5 flex min-w-0 flex-wrap content-start gap-1.5 sm:mt-2">
-                    {lane.names.map(player => (
-                      <PlayerChip
-                        key={player}
-                        player={player}
-                        assignment={playerAssignment(player)}
-                        team1Name={teamNames[0]}
-                        team2Name={teamNames[1]}
-                        onAssign={assignPlayer}
-                        onRemove={removePlayer}
-                      />
-                    ))}
-                    {!lane.names.length && players.length === 0 && (
-                      <p className="grid h-7 w-full place-items-center rounded-md border border-dashed border-white/10 text-center text-[11px] font-bold text-white/25 sm:h-10">
-                        {lane.empty}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-              </div>
-            </div>
-
-            {players.length > 0 && (
-              <div className="mt-1 flex shrink-0 items-center justify-between gap-2 text-[10px] text-white/35 sm:mt-1.5 sm:text-[11px]">
-                <p className="min-w-0 truncate">
-                  {Math.abs(teamPlayers[0].length - teamPlayers[1].length) <= 1 ? 'Balanced' : 'Uneven'} / {bench.length} bench / {players.length} total
+          <div className="panel-scroll mt-2.5 min-h-0 flex-1 overflow-y-auto pr-1">
+            {players.length === 0 ? (
+              <div className="grid h-full min-h-28 place-items-center rounded-md border border-dashed border-white/10 bg-[#0a0d14]/60 p-4 text-center">
+                <p className="max-w-xs text-xs font-medium text-white/45 sm:text-sm">
+                  Skip straight to Start Game, or add names to track teams and shuffle rosters.
                 </p>
+              </div>
+            ) : (
+              <div className="grid content-start gap-2">
+                {rosterLanes.map(lane => (
+                  <div
+                    key={lane.id}
+                    className={`min-h-12 min-w-0 rounded-md border sm:min-h-[4.75rem] ${lane.border} bg-[#0a0d14] p-2`}
+                  >
+                    <div className="flex items-center justify-between gap-2 leading-none">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${lane.dot}`} />
+                        <p className={`mono-label min-w-0 truncate text-[10px] leading-none ${lane.tone}`}>{lane.title}</p>
+                      </div>
+                      <span className="mono-label shrink-0 text-[10px] leading-none text-white/40">{lane.names.length}</span>
+                    </div>
+
+                    <div className="mt-2 flex min-w-0 flex-wrap content-start gap-1.5">
+                      {lane.names.map(player => (
+                        <PlayerChip
+                          key={player}
+                          player={player}
+                          assignment={playerAssignment(player)}
+                          team1Name={teamNames[0]}
+                          team2Name={teamNames[1]}
+                          onAssign={assignPlayer}
+                          onRemove={removePlayer}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
-          <div className="order-2 flex min-h-0 min-w-0 flex-col rounded-lg border border-white/10 bg-[#141826] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:p-4">
-            <div className="mb-1 shrink-0 sm:mb-2">
-              <p className="mono-label text-[10px] text-[#ffd23f]">Options</p>
+          {players.length > 0 && (
+            <div className="mt-2 flex shrink-0 items-center justify-between gap-2 text-xs text-white/45">
+              <p className="min-w-0 truncate">
+                {Math.abs(teamPlayers[0].length - teamPlayers[1].length) <= 1 ? 'Balanced' : 'Uneven'} · {bench.length} bench · {players.length} total
+              </p>
             </div>
-
-            <div className="grid shrink-0 grid-cols-2 gap-1.5">
-              <label className="flex h-7 items-center justify-between gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-2 sm:h-10">
-                <span className="truncate text-[10px] font-bold leading-none text-white/75 sm:text-xs">Party prompts</span>
-                <input
-                  type="checkbox"
-                  checked={challengesEnabled}
-                  onChange={event => setChallengesEnabled(event.target.checked)}
-                  className="h-4 w-4 shrink-0 accent-[#ffd23f] sm:h-5 sm:w-5"
-                />
-              </label>
-              <label className="flex h-7 items-center justify-between gap-2 rounded-md border border-white/10 bg-[#0a0d14] px-2 sm:h-10">
-                <span className="truncate text-[10px] font-bold leading-none text-white/75 sm:text-xs">21+ options</span>
-                <input
-                  type="checkbox"
-                  checked={alcoholPromptsEnabled}
-                  onChange={event => setAlcoholPromptsEnabled(event.target.checked)}
-                  disabled={!challengesEnabled}
-                  className="h-4 w-4 shrink-0 accent-[#ffd23f] disabled:opacity-30 sm:h-5 sm:w-5"
-                />
-              </label>
-            </div>
-          </div>
+          )}
         </section>
       </main>
     </div>

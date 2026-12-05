@@ -1,6 +1,7 @@
-import wordBankData from '@/data/words/word-bank.json'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { DECK_IDS, type WordDeckId } from './gameMode'
-import { pickDefinitions, pickWords, type WordPools } from './wordSelection'
+import { pickDefinitions, pickFromUniquePool, type WordPools } from './wordSelection'
 
 export type Difficulty = 'green' | 'yellow' | 'red'
 
@@ -41,28 +42,42 @@ interface WordBankData {
   definitions?: Record<string, string>
 }
 
-const wordBank = wordBankData as WordBankData
-
-// Runtime decks are pooled, no-tag difficulty buckets.
-// Every playable entry is a single distinct word, including money.
-export const WORD_BANK_SOURCES: WordSource[] = wordBank.sources.map(source => ({ ...source }))
-
-const greenWords: string[] = [...wordBank.decks.green]
-const yellowWords: string[] = [...wordBank.decks.yellow]
-const redWords: string[] = [...wordBank.decks.red]
-const moneyWords: string[] = [...wordBank.decks.money]
-const WORD_DEFINITIONS: Record<string, string> = wordBank.definitions ?? {}
-
-const WORD_POOLS: WordPools = {
-  bidding: Array.from(new Set([...greenWords, ...yellowWords])),
-  green: greenWords,
-  yellow: yellowWords,
-  red: redWords,
-  money: moneyWords,
+interface WordBankCache {
+  sources: WordSource[]
+  deckSourceIds: Record<Difficulty | 'money', string[]>
+  pools: WordPools
+  definitions: Record<string, string>
 }
 
+let cachedWordBank: WordBankCache | null = null
+
+function loadWordBank(): WordBankCache {
+  if (cachedWordBank) return cachedWordBank
+  const filePath = path.join(process.cwd(), 'data', 'words', 'word-bank.json')
+  const wordBank = JSON.parse(readFileSync(filePath, 'utf8')) as WordBankData
+  const green = [...wordBank.decks.green]
+  const yellow = [...wordBank.decks.yellow]
+  const red = [...wordBank.decks.red]
+  const money = [...wordBank.decks.money]
+  cachedWordBank = {
+    sources: wordBank.sources.map(source => ({ ...source })),
+    deckSourceIds: wordBank.deckSourceIds,
+    pools: {
+      bidding: Array.from(new Set([...green, ...yellow])),
+      green,
+      yellow,
+      red,
+      money,
+    },
+    definitions: wordBank.definitions ?? {},
+  }
+  return cachedWordBank
+}
+
+export const WORD_BANK_SOURCES: WordSource[] = loadWordBank().sources
+
 export function getWordsForDeck(deckId: WordDeckId, count: number, usedWords: string[] = []): string[] {
-  return pickWords(WORD_POOLS[deckId], count, usedWords)
+  return pickFromUniquePool(loadWordBank().pools[deckId], count, usedWords)
 }
 
 const BLOCKED_WORDS = new Set([
@@ -273,7 +288,7 @@ function spacingInsensitiveKey(word: string): string {
 }
 
 export function getDefinitionsForWords(words: string[]): Record<string, string> {
-  return pickDefinitions(words, WORD_DEFINITIONS)
+  return pickDefinitions(words, loadWordBank().definitions)
 }
 
 function isRomanNumeralArtifact(word: string): boolean {
@@ -298,44 +313,46 @@ function isIsoDateOnly(value: string): boolean {
 }
 
 function sourceIdsFor(deck: Difficulty | 'money'): string[] {
-  return [...wordBank.deckSourceIds[deck]]
+  return [...loadWordBank().deckSourceIds[deck]]
 }
 
 function biddingSourceIds(): string[] {
-  return Array.from(new Set([...wordBank.deckSourceIds.green, ...wordBank.deckSourceIds.yellow]))
+  const { deckSourceIds } = loadWordBank()
+  return Array.from(new Set([...deckSourceIds.green, ...deckSourceIds.yellow]))
 }
 
 export function getWordDecks(): WordDeck[] {
+  const { pools } = loadWordBank()
   return [
     {
       id: 'green',
       difficulty: 'green',
       sourceIds: sourceIdsFor('green'),
-      words: greenWords,
+      words: pools.green,
     },
     {
       id: 'yellow',
       difficulty: 'yellow',
       sourceIds: sourceIdsFor('yellow'),
-      words: yellowWords,
+      words: pools.yellow,
     },
     {
       id: 'red',
       difficulty: 'red',
       sourceIds: sourceIdsFor('red'),
-      words: redWords,
+      words: pools.red,
     },
     {
       id: 'bidding',
       difficulty: 'yellow',
       sourceIds: biddingSourceIds(),
-      words: WORD_POOLS.bidding,
+      words: pools.bidding,
     },
     {
       id: 'money',
       difficulty: 'money',
       sourceIds: sourceIdsFor('money'),
-      words: moneyWords,
+      words: pools.money,
     },
   ]
 }

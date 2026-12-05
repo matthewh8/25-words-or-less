@@ -14,7 +14,12 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "25 Words or Less",
-  description: "The party word clue game: bid, clue, and win!",
+  description: "Bid fewer clue words, beat the clock, and win.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "25 Words",
+  },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
   },
@@ -24,6 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#0a0d14",
 };
 
 export default function RootLayout({

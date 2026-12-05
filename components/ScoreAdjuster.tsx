@@ -10,7 +10,7 @@ interface Props {
   scoreClassName?: string
 }
 
-const btnClass = 'h-8 w-8 rounded-md border border-white/10 bg-white/[0.04] font-mono text-white/70 transition-colors hover:border-white/20 hover:text-white'
+const btnClass = 'h-11 w-11 rounded-md border border-white/10 bg-white/[0.05] font-mono text-base text-white/75 transition-colors hover:border-white/20 hover:text-white active:scale-95 md:h-9 md:w-9'
 const defaultScoreClass = 'min-w-[2.5rem] text-center text-base font-black tabular-nums text-white md:text-lg'
 
 export default function ScoreAdjuster({ teamId, teamName, score, dispatch, scoreClassName }: Props) {
